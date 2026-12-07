@@ -367,19 +367,14 @@ point2* clear_list2(point2* first) {
 }
 
 // ==========================================
-// --- 3. СТЕК (реализация через список)  ---
+// --- 3. СТЕК (строго LIFO) ---
 // ==========================================
 
-point1* make_stack(int n) {
-    return make_list1(n);
-}
-
-void print_stack(point1* top) {
-    print_list1(top);
-}
-
 point1* push_stack(point1* top, int val) {
-    return add_begin1(top, val);
+    point1* p = new point1;
+    p->key = val;
+    p->next = top;
+    return p;
 }
 
 point1* pop_stack(point1* top, int& val) {
@@ -394,76 +389,185 @@ point1* pop_stack(point1* top, int& val) {
     return top;
 }
 
-point1* add_begin_stack(point1* top, int val) {
-    return add_begin1(top, val);
-}
-
-point1* add_end_stack(point1* top, int val) {
-    return add_end1(top, val);
-}
-
-point1* add_index_stack(point1* top, int idx, int val) {
-    return add_index1(top, idx, val);
-}
-
-point1* add_before_stack(point1* top, int target, int val) {
-    return add_before1(top, target, val);
-}
-
-point1* add_after_stack(point1* top, int target, int val) {
-    return add_after1(top, target, val);
-}
-
-point1* del_k_stack(point1* top, int idx, int k) {
-    return del_k1(top, idx, k);
-}
-
-point1* add_k_stack(point1* top, int idx, int k) {
-    return add_k1(top, idx, k);
-}
-
-point1* sort_stack(point1* top) {
-    return sort_list1(top);
-}
-
-point1* clear_stack(point1* top) {
-    return clear_list1(top);
-}
-
-// ==========================================
-// --- 4. ОЧЕРЕДЬ (реализация через список) ---
-// ==========================================
-
-void update_queue_tail(Queue& q) {
-    if (q.head == NULL) {
-        q.tail = NULL;
-        return;
-    }
-    point1* cur = q.head;
-    while (cur->next != NULL) {
-        cur = cur->next;
-    }
-    q.tail = cur;
-}
-
-Queue make_queue(int n) {
-    Queue q;
+point1* make_stack(int n) {
+    point1* top = NULL;
     for (int i = 0; i < n; i++) {
         int val;
         cin >> val;
-        q.head = add_end1(q.head, val);
+        top = push_stack(top, val);
     }
-    update_queue_tail(q);
-    return q;
+    return top;
 }
 
-void print_queue(Queue q) {
-    print_list1(q.head);
+void print_stack(point1* top) {
+    if (top == NULL) {
+        cout << "Список пустой" << endl;
+        return;
+    }
+    point1* temp = NULL;
+    int val;
+    // Извлекаем элементы для печати и сохраняем во временный стек
+    while (top != NULL) {
+        top = pop_stack(top, val);
+        cout << val << " ";
+        temp = push_stack(temp, val);
+    }
+    cout << endl;
+    // Возвращаем элементы обратно в исходный стек
+    while (temp != NULL) {
+        temp = pop_stack(temp, val);
+        top = push_stack(top, val);
+    }
 }
+
+point1* add_begin_stack(point1* top, int val) {
+    return push_stack(top, val);
+}
+
+point1* add_end_stack(point1* top, int val) {
+    point1* temp = NULL;
+    int cur_val;
+    while (top != NULL) {
+        top = pop_stack(top, cur_val);
+        temp = push_stack(temp, cur_val);
+    }
+    top = push_stack(top, val);
+    while (temp != NULL) {
+        temp = pop_stack(temp, cur_val);
+        top = push_stack(top, cur_val);
+    }
+    return top;
+}
+
+point1* add_index_stack(point1* top, int idx, int val) {
+    if (idx <= 0) return push_stack(top, val);
+    point1* temp = NULL;
+    int cur_val;
+    int count = 0;
+    while (top != NULL && count < idx) {
+        top = pop_stack(top, cur_val);
+        temp = push_stack(temp, cur_val);
+        count++;
+    }
+    top = push_stack(top, val);
+    while (temp != NULL) {
+        temp = pop_stack(temp, cur_val);
+        top = push_stack(top, cur_val);
+    }
+    return top;
+}
+
+point1* add_before_stack(point1* top, int target, int val) {
+    point1* temp = NULL;
+    int cur_val;
+    bool found = false;
+    while (top != NULL) {
+        if (top->key == target) {
+            found = true;
+            break;
+        }
+        top = pop_stack(top, cur_val);
+        temp = push_stack(temp, cur_val);
+    }
+    if (found) {
+        top = push_stack(top, val);
+    }
+    while (temp != NULL) {
+        temp = pop_stack(temp, cur_val);
+        top = push_stack(top, cur_val);
+    }
+    return top;
+}
+
+point1* add_after_stack(point1* top, int target, int val) {
+    point1* temp = NULL;
+    int cur_val;
+    bool found = false;
+    while (top != NULL) {
+        top = pop_stack(top, cur_val);
+        temp = push_stack(temp, cur_val);
+        if (cur_val == target) {
+            found = true;
+            break;
+        }
+    }
+    if (found) {
+        temp = push_stack(temp, val);
+    }
+    while (temp != NULL) {
+        temp = pop_stack(temp, cur_val);
+        top = push_stack(top, cur_val);
+    }
+    return top;
+}
+
+point1* del_k_stack(point1* top, int idx, int k) {
+    if (top == NULL || k <= 0) return top;
+    point1* temp = NULL;
+    int cur_val;
+    int count = 0;
+    while (top != NULL && count < idx) {
+        top = pop_stack(top, cur_val);
+        temp = push_stack(temp, cur_val);
+        count++;
+    }
+    for (int i = 0; i < k && top != NULL; i++) {
+        top = pop_stack(top, cur_val);
+    }
+    while (temp != NULL) {
+        temp = pop_stack(temp, cur_val);
+        top = push_stack(top, cur_val);
+    }
+    return top;
+}
+
+point1* add_k_stack(point1* top, int idx, int k) {
+    for (int i = 0; i < k; i++) {
+        int val;
+        cin >> val;
+        top = add_index_stack(top, idx + i, val);
+    }
+    return top;
+}
+
+point1* sort_stack(point1* top) {
+    point1* temp = NULL;
+    int val;
+    while (top != NULL) {
+        top = pop_stack(top, val);
+        while (temp != NULL && temp->key > val) {
+            int temp_val;
+            temp = pop_stack(temp, temp_val);
+            top = push_stack(top, temp_val);
+        }
+        temp = push_stack(temp, val);
+    }
+    return temp;
+}
+
+point1* clear_stack(point1* top) {
+    int val;
+    while (top != NULL) {
+        top = pop_stack(top, val);
+    }
+    return NULL;
+}
+
+// ==========================================
+// --- 4. ОЧЕРЕДЬ (строго FIFO с O(1) ops) ---
+// ==========================================
 
 void enqueue(Queue& q, int val) {
-    q.head = add_end1(q.head, val);
-    update_queue_tail(q);
+    point1* p = new point1;
+    p->key = val;
+    p->next = NULL;
+    if (q.head == NULL) {
+        q.head = p;
+        q.tail = p;
+    } else {
+        q.tail->next = p;
+        q.tail = p;
+    }
 }
 
 int dequeue(Queue& q) {
@@ -479,9 +583,54 @@ int dequeue(Queue& q) {
     return val;
 }
 
+Queue make_queue(int n) {
+    Queue q;
+    for (int i = 0; i < n; i++) {
+        int val;
+        cin >> val;
+        enqueue(q, val);
+    }
+    return q;
+}
+
+int get_queue_size(Queue& q) {
+    int size = 0;
+    int first_val = -1;
+    if (q.head == NULL) return 0;
+    
+    // Подсчет размера с полным циклом проворачивания
+    int temp_size = 0;
+    Queue temp;
+    while (q.head != NULL) {
+        enqueue(temp, dequeue(q));
+        temp_size++;
+    }
+    while (temp.head != NULL) {
+        enqueue(q, dequeue(temp));
+    }
+    return temp_size;
+}
+
+void print_queue(Queue q) {
+    if (q.head == NULL) {
+        cout << "Список пустой" << endl;
+        return;
+    }
+    int size = get_queue_size(q);
+    for (int i = 0; i < size; i++) {
+        int val = dequeue(q);
+        cout << val << " ";
+        enqueue(q, val);
+    }
+    cout << endl;
+}
+
 void add_begin_queue(Queue& q, int val) {
-    q.head = add_begin1(q.head, val);
-    update_queue_tail(q);
+    int size = get_queue_size(q);
+    enqueue(q, val);
+    for (int i = 0; i < size; i++) {
+        enqueue(q, dequeue(q));
+    }
 }
 
 void add_end_queue(Queue& q, int val) {
@@ -489,38 +638,101 @@ void add_end_queue(Queue& q, int val) {
 }
 
 void add_index_queue(Queue& q, int idx, int val) {
-    q.head = add_index1(q.head, idx, val);
-    update_queue_tail(q);
+    int size = get_queue_size(q);
+    if (idx <= 0) {
+        add_begin_queue(q, val);
+        return;
+    }
+    if (idx >= size) {
+        enqueue(q, val);
+        return;
+    }
+    for (int i = 0; i < idx; i++) {
+        enqueue(q, dequeue(q));
+    }
+    enqueue(q, val);
+    for (int i = 0; i < size - idx; i++) {
+        enqueue(q, dequeue(q));
+    }
 }
 
 void add_before_queue(Queue& q, int target, int val) {
-    q.head = add_before1(q.head, target, val);
-    update_queue_tail(q);
+    int size = get_queue_size(q);
+    bool inserted = false;
+    for (int i = 0; i < size; i++) {
+        int cur = dequeue(q);
+        if (!inserted && cur == target) {
+            enqueue(q, val);
+            inserted = true;
+        }
+        enqueue(q, cur);
+    }
 }
 
 void add_after_queue(Queue& q, int target, int val) {
-    q.head = add_after1(q.head, target, val);
-    update_queue_tail(q);
+    int size = get_queue_size(q);
+    bool inserted = false;
+    for (int i = 0; i < size; i++) {
+        int cur = dequeue(q);
+        enqueue(q, cur);
+        if (!inserted && cur == target) {
+            enqueue(q, val);
+            inserted = true;
+        }
+    }
 }
 
 void del_k_queue(Queue& q, int idx, int k) {
-    q.head = del_k1(q.head, idx, k);
-    update_queue_tail(q);
+    int size = get_queue_size(q);
+    if (idx < 0) idx = 0;
+    if (idx >= size || k <= 0) return;
+    
+    int items_to_delete = k;
+    if (idx + k > size) items_to_delete = size - idx;
+
+    for (int i = 0; i < idx; i++) {
+        enqueue(q, dequeue(q));
+    }
+    for (int i = 0; i < items_to_delete; i++) {
+        dequeue(q);
+    }
+    for (int i = 0; i < size - idx - items_to_delete; i++) {
+        enqueue(q, dequeue(q));
+    }
 }
 
 void add_k_queue(Queue& q, int idx, int k) {
-    q.head = add_k1(q.head, idx, k);
-    update_queue_tail(q);
+    for (int i = 0; i < k; i++) {
+        int val;
+        cin >> val;
+        add_index_queue(q, idx + i, val);
+    }
 }
 
 void sort_queue(Queue& q) {
-    q.head = sort_list1(q.head);
-    update_queue_tail(q);
+    int size = get_queue_size(q);
+    if (size <= 1) return;
+
+    for (int i = 0; i < size - 1; i++) {
+        int min_val = dequeue(q);
+        // За один проход находим минимальный среди не отсортированных
+        for (int j = 1; j < size - i; j++) {
+            int cur = dequeue(q);
+            if (cur < min_val) {
+                enqueue(q, min_val);
+                min_val = cur;
+            } else {
+                enqueue(q, cur);
+            }
+        }
+        enqueue(q, min_val);
+    }
 }
 
 void clear_queue(Queue& q) {
-    q.head = clear_list1(q.head);
-    q.tail = NULL;
+    while (q.head != NULL) {
+        dequeue(q);
+    }
 }
 
 // ==========================================
